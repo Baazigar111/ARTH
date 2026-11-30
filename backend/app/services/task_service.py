@@ -176,6 +176,7 @@ class TaskService:
             items=items,
             page=page,
             limit=limit,
+            total=total_records,
             total_records=total_records,
             total_pages=total_pages
         )

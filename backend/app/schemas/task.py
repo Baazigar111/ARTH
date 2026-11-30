@@ -39,6 +39,7 @@ class PaginatedTasksResponse(BaseModel):
     items: List[TaskResponse]
     page: int
     limit: int
+    total: int
     total_records: int
     total_pages: int
 
