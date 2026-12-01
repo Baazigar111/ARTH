@@ -71,6 +71,15 @@ app.include_router(projects.router)
 app.include_router(tasks.router)
 app.include_router(dashboard.router)
 
+@app.get("/", tags=["Health"])
+def root():
+    return {
+        "message": "ARTH Project Management Platform API",
+        "docs": "/docs",
+        "redoc": "/redoc",
+        "health": "/health"
+    }
+
 @app.get("/health", tags=["Health"])
 def health_check():
     return {"status": "healthy", "project": settings.PROJECT_NAME}
