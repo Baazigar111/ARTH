@@ -42,6 +42,11 @@ dist/
 dist-ssr/
 *.local
 
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
 # IDE
 .vscode/
 .idea/
