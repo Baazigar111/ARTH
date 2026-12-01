@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authService } from "@/services";
 import { Icon } from "@/components/Icon";
@@ -117,9 +116,13 @@ export default function RegisterPage() {
 
       <p className="text-center text-sm text-gray-500 mt-6">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-indigo-600 hover:text-indigo-500">
+        <button
+          type="button"
+          onClick={() => router.push("/login")}
+          className="font-medium text-indigo-600 hover:text-indigo-500"
+        >
           Sign in
-        </Link>
+        </button>
       </p>
     </div>
   );

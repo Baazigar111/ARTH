@@ -23,6 +23,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
 
   const refreshUser = async () => {
+    if (typeof document !== "undefined" && !document.cookie.match(/(^| )token=([^;]+)/)) {
+      setUser(null);
+      setLoading(false);
+      return;
+    }
     try {
       const currentUser = await authService.getCurrentUser();
       setUser(currentUser);

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authService } from "@/services";
 import { useAuth } from "@/context/AuthContext";
@@ -89,9 +88,13 @@ export default function LoginPage() {
 
       <p className="text-center text-sm text-gray-500 mt-6">
         Don&apos;t have an account?{" "}
-        <Link href="/register" className="font-medium text-indigo-600 hover:text-indigo-500">
+        <button
+          type="button"
+          onClick={() => router.push("/register")}
+          className="font-medium text-indigo-600 hover:text-indigo-500"
+        >
           Create account
-        </Link>
+        </button>
       </p>
     </div>
   );
