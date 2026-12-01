@@ -47,6 +47,10 @@ dist-ssr/
 *.sqlite
 *.sqlite3
 
+# Local-only notes & boilerplate
+INTERVIEW_PREP.md
+frontend/README.md
+
 # IDE
 .vscode/
 .idea/
