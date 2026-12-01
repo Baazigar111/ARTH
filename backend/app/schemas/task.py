@@ -22,6 +22,14 @@ class TaskUpdate(BaseModel):
     status: Optional[TaskStatus] = None
     due_date: Optional[datetime] = None
 
+class TaskProjectSummary(BaseModel):
+    id: int
+    name: str
+    owner_id: int
+
+    class Config:
+        from_attributes = True
+
 class TaskResponse(TaskBase):
     id: int
     project_id: int
@@ -31,6 +39,7 @@ class TaskResponse(TaskBase):
     updated_at: datetime
     creator: Optional[UserResponse] = None
     assignee: Optional[UserResponse] = None
+    project: Optional[TaskProjectSummary] = None
 
     class Config:
         from_attributes = True

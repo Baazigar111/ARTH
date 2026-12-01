@@ -120,11 +120,11 @@ export default function ProjectsPage() {
                 <div className="flex items-center space-x-3">
                   <span className="flex items-center space-x-1">
                     <Icon name="users" className="w-3.5 h-3.5" />
-                    <span>{project.member_count ?? 1}</span>
+                    <span>{project.members_count ?? 1}</span>
                   </span>
                   <span className="flex items-center space-x-1">
                     <Icon name="todo" className="w-3.5 h-3.5" />
-                    <span>{project.task_count ?? 0}</span>
+                    <span>{project.tasks_count ?? 0}</span>
                   </span>
                 </div>
                 <div className="flex items-center space-x-1">

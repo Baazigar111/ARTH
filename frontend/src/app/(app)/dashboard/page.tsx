@@ -135,7 +135,7 @@ export default function DashboardPage() {
                   </div>
                   <div className="text-right">
                     <span className="text-xs text-gray-400">
-                      {p.task_count ?? 0} tasks
+                      {p.tasks_count ?? 0} tasks
                     </span>
                   </div>
                 </Link>

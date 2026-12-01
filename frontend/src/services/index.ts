@@ -1,5 +1,5 @@
 import { apiClient } from "./api";
-import { User, Project, Task, DashboardStats, PaginatedResponse, TaskStatus, TaskPriority } from "@/types";
+import { User, Project, ProjectMember, Task, DashboardStats, PaginatedResponse, TaskStatus, TaskPriority } from "@/types";
 
 export const authService = {
   async register(data: { name: string; email: string; password: string }) {

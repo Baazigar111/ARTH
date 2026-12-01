@@ -21,8 +21,8 @@ export interface Project {
   updated_at: string;
   owner?: User;
   members?: ProjectMember[];
-  member_count?: number;
-  task_count?: number;
+  members_count?: number;
+  tasks_count?: number;
 }
 
 export type TaskStatus = "Todo" | "In Progress" | "Completed";
