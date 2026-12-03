@@ -7,6 +7,7 @@ import { taskService, projectService } from "@/services";
 import { useAuth } from "@/context/AuthContext";
 import { Task, ProjectMember, TaskPriority, TaskStatus } from "@/types";
 import { Icon } from "@/components/Icon";
+import { PriorityBadge, StatusBadge } from "@/components/Badges";
 
 export default function TaskDetailsPage() {
   const params = useParams();
@@ -86,7 +87,7 @@ export default function TaskDetailsPage() {
   };
 
   const handleDelete = async () => {
-    if (!confirm("Are you sure you want to delete this task?")) {
+    if (!confirm("Delete this task?")) {
       return;
     }
     try {
@@ -110,36 +111,37 @@ export default function TaskDetailsPage() {
   if (loading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <Icon name="spinner" className="w-8 h-8 text-indigo-600 text-3xl animate-spin" />
+        <Icon name="spinner" className="w-6 h-6 text-zinc-600" />
       </div>
     );
   }
 
   if (error || !task) {
     return (
-      <div className="p-4 bg-red-50 border border-red-200 text-red-600 rounded-xl flex items-center space-x-3">
-        <Icon name="alert" className="w-5 h-5 shrink-0" />
-        <p className="text-sm">{error || "Task not found"}</p>
+      <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-md flex items-center gap-2.5 text-xs">
+        <Icon name="alert" className="w-4 h-4 shrink-0" />
+        <span>{error || "Task not found"}</span>
       </div>
     );
   }
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
-        <Link
-          href={`/projects/${task.project_id}`}
-          className="text-sm font-medium text-gray-500 hover:text-gray-900 flex items-center space-x-1"
-        >
-          <Icon name="arrow-left" className="w-4 h-4" />
-          <span>Back to Project</span>
-        </Link>
+    <div className="space-y-5">
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-2 text-xs text-zinc-500">
+          <Link href={`/projects/${task.project_id}`} className="hover:text-zinc-900 inline-flex items-center gap-1">
+            <Icon name="arrow-left" className="w-3.5 h-3.5" />
+            <span>{task.project?.name || `Project #${task.project_id}`}</span>
+          </Link>
+          <span>/</span>
+          <span className="font-mono text-zinc-700">#{task.id}</span>
+        </div>
 
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center gap-2">
           {canUpdate && !isEditing && (
             <button
               onClick={() => setIsEditing(true)}
-              className="px-3 py-1.5 border border-gray-300 rounded-lg text-xs font-medium text-gray-700 hover:bg-gray-50 flex items-center space-x-1.5"
+              className="px-3 py-1.5 border border-zinc-300 rounded-md text-xs font-medium text-zinc-700 hover:bg-zinc-50 inline-flex items-center gap-1.5 bg-white"
             >
               <Icon name="edit" className="w-3.5 h-3.5" />
               <span>Edit</span>
@@ -149,7 +151,7 @@ export default function TaskDetailsPage() {
           {canDelete && (
             <button
               onClick={handleDelete}
-              className="px-3 py-1.5 border border-red-200 text-red-600 rounded-lg text-xs font-medium hover:bg-red-50 flex items-center space-x-1.5"
+              className="px-3 py-1.5 border border-rose-200 text-rose-700 rounded-md text-xs font-medium hover:bg-rose-50 inline-flex items-center gap-1.5 bg-white"
             >
               <Icon name="trash" className="w-3.5 h-3.5" />
               <span>Delete</span>
@@ -158,165 +160,186 @@ export default function TaskDetailsPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 space-y-6">
-        {updateError && (
-          <div className="p-3 bg-red-50 border border-red-200 text-red-600 text-sm rounded-lg">
-            {updateError}
-          </div>
-        )}
-
-        {isEditing ? (
-          <form onSubmit={handleUpdate} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Title</label>
-              <input
-                type="text"
-                required
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 bg-white rounded-lg border border-zinc-200 p-6">
+          {updateError && (
+            <div className="mb-4 p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-md">
+              {updateError}
             </div>
+          )}
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
-              <textarea
-                rows={4}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
+          {isEditing ? (
+            <form onSubmit={handleUpdate} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-                <select
-                  value={status}
-                  onChange={(e) => setStatus(e.target.value as TaskStatus)}
-                  className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
-                >
-                  <option value="Todo">Todo</option>
-                  <option value="In Progress">In Progress</option>
-                  <option value="Completed">Completed</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-                <select
-                  value={priority}
-                  onChange={(e) => setPriority(e.target.value as TaskPriority)}
-                  className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
-                >
-                  <option value="Low">Low</option>
-                  <option value="Medium">Medium</option>
-                  <option value="High">High</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Assignee</label>
-                <select
-                  value={assigneeId}
-                  onChange={(e) => setAssigneeId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
-                >
-                  <option value="">Unassigned</option>
-                  {members.map((m) => (
-                    <option key={m.user.id} value={m.user.id}>
-                      {m.user.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Due Date</label>
+                <label className="block text-xs font-medium text-zinc-700 mb-1.5">Title</label>
                 <input
-                  type="date"
-                  value={dueDate}
-                  onChange={(e) => setDueDate(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  type="text"
+                  required
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  className="w-full h-9 px-3 border border-zinc-300 rounded-md text-sm focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
                 />
               </div>
-            </div>
 
-            <div className="flex justify-end space-x-3 pt-4 border-t border-gray-100">
-              <button
-                type="button"
-                onClick={() => setIsEditing(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium disabled:opacity-50 flex items-center space-x-2"
-              >
-                {submitting && <Icon name="spinner" className="w-4 h-4 animate-spin" />}
-                <span>Save Changes</span>
-              </button>
-            </div>
-          </form>
-        ) : (
-          <>
-            <div className="flex items-start justify-between gap-4">
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">{task.title}</h1>
-                <p className="text-xs text-gray-400 mt-1">
-                  Created {new Date(task.created_at).toLocaleString()} • Updated {new Date(task.updated_at).toLocaleString()}
-                </p>
+                <label className="block text-xs font-medium text-zinc-700 mb-1.5">Description</label>
+                <textarea
+                  rows={5}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  className="w-full px-3 py-2 border border-zinc-300 rounded-md text-sm focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
+                />
               </div>
 
-              <div className="flex items-center space-x-2">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-zinc-700 mb-1.5">Status</label>
+                  <select
+                    value={status}
+                    onChange={(e) => setStatus(e.target.value as TaskStatus)}
+                    className="w-full h-9 px-3 border border-zinc-300 rounded-md text-sm bg-white focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
+                  >
+                    <option value="Todo">Todo</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-zinc-700 mb-1.5">Priority</label>
+                  <select
+                    value={priority}
+                    onChange={(e) => setPriority(e.target.value as TaskPriority)}
+                    className="w-full h-9 px-3 border border-zinc-300 rounded-md text-sm bg-white focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
+                  >
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-zinc-700 mb-1.5">Assignee</label>
+                  <select
+                    value={assigneeId}
+                    onChange={(e) => setAssigneeId(e.target.value)}
+                    className="w-full h-9 px-3 border border-zinc-300 rounded-md text-sm bg-white focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
+                  >
+                    <option value="">Unassigned</option>
+                    {members.map((m) => (
+                      <option key={m.user.id} value={m.user.id}>
+                        {m.user.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-zinc-700 mb-1.5">Due date</label>
+                  <input
+                    type="date"
+                    value={dueDate}
+                    onChange={(e) => setDueDate(e.target.value)}
+                    className="w-full h-9 px-3 border border-zinc-300 rounded-md text-sm focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-zinc-100">
+                <button
+                  type="button"
+                  onClick={() => setIsEditing(false)}
+                  className="px-3 py-1.5 border border-zinc-300 rounded-md text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="px-3.5 py-1.5 bg-zinc-900 hover:bg-zinc-800 text-white rounded-md text-xs font-medium disabled:opacity-50 inline-flex items-center gap-1.5"
+                >
+                  {submitting && <Icon name="spinner" className="w-3.5 h-3.5" />}
+                  <span>Save Changes</span>
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div className="space-y-5">
+              <div>
+                <h1 className="text-xl font-semibold text-zinc-900 tracking-tight">{task.title}</h1>
+              </div>
+
+              <div className="pt-4 border-t border-zinc-100">
+                <h3 className="text-[11px] font-medium uppercase tracking-wider text-zinc-400 mb-2">
+                  Description
+                </h3>
+                <p className="text-sm text-zinc-700 whitespace-pre-wrap leading-relaxed">
+                  {task.description || "No description provided."}
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <aside className="bg-white rounded-lg border border-zinc-200 overflow-hidden h-fit">
+          <div className="px-4 py-3 border-b border-zinc-200 bg-zinc-50/60">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-700">Properties</h2>
+          </div>
+
+          <div className="p-4 space-y-4 text-xs">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-zinc-500">Status</span>
+              {canUpdate ? (
                 <select
                   value={task.status}
                   onChange={(e) => handleQuickStatusChange(e.target.value as TaskStatus)}
-                  className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-gray-200 bg-white"
+                  className="h-7 px-2 border border-zinc-200 rounded bg-white font-medium text-zinc-800 focus:outline-none focus:border-zinc-900"
                 >
                   <option value="Todo">Todo</option>
                   <option value="In Progress">In Progress</option>
                   <option value="Completed">Completed</option>
                 </select>
-              </div>
+              ) : (
+                <StatusBadge status={task.status} />
+              )}
             </div>
 
-            <div>
-              <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Description</h3>
-              <p className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">
-                {task.description || "No description provided."}
-              </p>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-zinc-500">Priority</span>
+              <PriorityBadge priority={task.priority} />
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-gray-100">
-              <div>
-                <span className="text-xs text-gray-400 block">Priority</span>
-                <span className="text-sm font-semibold text-gray-900">{task.priority}</span>
-              </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-zinc-500">Assignee</span>
+              <span className="font-medium text-zinc-900">{task.assignee?.name || "Unassigned"}</span>
+            </div>
 
-              <div>
-                <span className="text-xs text-gray-400 block">Assignee</span>
-                <span className="text-sm font-semibold text-gray-900">{task.assignee?.name || "Unassigned"}</span>
-              </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-zinc-500">Creator</span>
+              <span className="font-medium text-zinc-900">{task.creator?.name || "Unknown"}</span>
+            </div>
 
-              <div>
-                <span className="text-xs text-gray-400 block">Creator</span>
-                <span className="text-sm font-semibold text-gray-900">{task.creator?.name || "Unknown"}</span>
-              </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-zinc-500">Due date</span>
+              <span className="font-medium text-zinc-900 tabular-nums">
+                {task.due_date ? new Date(task.due_date).toLocaleDateString() : "None"}
+              </span>
+            </div>
 
-              <div>
-                <span className="text-xs text-gray-400 block">Due Date</span>
-                <span className="text-sm font-semibold text-gray-900">
-                  {task.due_date ? new Date(task.due_date).toLocaleDateString() : "None"}
-                </span>
+            <div className="pt-3 border-t border-zinc-100 space-y-1.5 text-[11px] text-zinc-400 tabular-nums">
+              <div className="flex justify-between">
+                <span>Created</span>
+                <span>{new Date(task.created_at).toLocaleString()}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Updated</span>
+                <span>{new Date(task.updated_at).toLocaleString()}</span>
               </div>
             </div>
-          </>
-        )}
+          </div>
+        </aside>
       </div>
     </div>
   );

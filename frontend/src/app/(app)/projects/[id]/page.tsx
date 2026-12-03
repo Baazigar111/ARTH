@@ -7,6 +7,7 @@ import { projectService, taskService } from "@/services";
 import { useAuth } from "@/context/AuthContext";
 import { Project, Task, ProjectMember, TaskPriority, TaskStatus } from "@/types";
 import { Icon } from "@/components/Icon";
+import { PriorityBadge } from "@/components/Badges";
 
 export default function ProjectDetailsPage() {
   const params = useParams();
@@ -69,7 +70,7 @@ export default function ProjectDetailsPage() {
   const isOwner = user && project && user.id === project.owner_id;
 
   const handleDeleteProject = async () => {
-    if (!confirm("Are you sure you want to delete this project? This will permanently delete all associated tasks and members.")) {
+    if (!confirm("Delete this project? All associated tasks and memberships will be removed.")) {
       return;
     }
     try {
@@ -170,49 +171,64 @@ export default function ProjectDetailsPage() {
   if (loading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <Icon name="spinner" className="w-8 h-8 text-indigo-600 text-3xl animate-spin" />
+        <Icon name="spinner" className="w-6 h-6 text-zinc-600" />
       </div>
     );
   }
 
   if (error || !project) {
     return (
-      <div className="p-4 bg-red-50 border border-red-200 text-red-600 rounded-xl flex items-center space-x-3">
-        <Icon name="alert" className="w-5 h-5 shrink-0" />
-        <p className="text-sm">{error || "Project not found or access denied"}</p>
+      <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-md flex items-center gap-2.5 text-xs">
+        <Icon name="alert" className="w-4 h-4 shrink-0" />
+        <span>{error || "Project not found or access denied"}</span>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8">
-      <div className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center space-x-3">
-              <h1 className="text-2xl font-bold text-gray-900">{project.name}</h1>
+    <div className="space-y-6">
+      <div className="flex items-center gap-2 text-xs text-zinc-500">
+        <Link href="/projects" className="hover:text-zinc-900">Projects</Link>
+        <span>/</span>
+        <span className="font-mono text-zinc-400">PRJ-{project.id}</span>
+        <span>/</span>
+        <span className="text-zinc-900 font-medium truncate">{project.name}</span>
+      </div>
+
+      <div className="bg-white rounded-lg border border-zinc-200 p-5">
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h1 className="text-xl font-semibold text-zinc-900 tracking-tight">{project.name}</h1>
               {isOwner && (
-                <span className="px-2.5 py-0.5 bg-indigo-50 text-indigo-700 text-xs font-semibold rounded-full">
+                <span className="px-2 py-0.5 bg-zinc-100 border border-zinc-200 text-zinc-700 text-[11px] font-medium rounded">
                   Owner
                 </span>
               )}
             </div>
-            <p className="text-sm text-gray-500 mt-2 max-w-2xl">{project.description || "No description provided."}</p>
+            <p className="text-sm text-zinc-600 mt-1.5 max-w-2xl">
+              {project.description || "No description provided."}
+            </p>
+            <div className="flex items-center gap-3 mt-3 text-xs text-zinc-500">
+              <span>Owner: <strong className="font-medium text-zinc-700">{project.owner?.name}</strong></span>
+              <span className="text-zinc-300">•</span>
+              <span>Created {new Date(project.created_at).toLocaleDateString()}</span>
+            </div>
           </div>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center gap-2 shrink-0">
             {isOwner && (
               <>
                 <button
                   onClick={() => setIsEditProjectOpen(true)}
-                  className="px-3 py-1.5 border border-gray-300 rounded-lg text-xs font-medium text-gray-700 hover:bg-gray-50 flex items-center space-x-1.5"
+                  className="px-3 py-1.5 border border-zinc-300 rounded-md text-xs font-medium text-zinc-700 hover:bg-zinc-50 inline-flex items-center gap-1.5"
                 >
                   <Icon name="edit" className="w-3.5 h-3.5" />
                   <span>Edit</span>
                 </button>
                 <button
                   onClick={handleDeleteProject}
-                  className="px-3 py-1.5 border border-red-200 text-red-600 rounded-lg text-xs font-medium hover:bg-red-50 flex items-center space-x-1.5"
+                  className="px-3 py-1.5 border border-rose-200 text-rose-700 rounded-md text-xs font-medium hover:bg-rose-50 inline-flex items-center gap-1.5"
                 >
                   <Icon name="trash" className="w-3.5 h-3.5" />
                   <span>Delete</span>
@@ -221,66 +237,68 @@ export default function ProjectDetailsPage() {
             )}
             <button
               onClick={() => setIsTaskModalOpen(true)}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium shadow-sm flex items-center space-x-2"
+              className="px-3 py-1.5 bg-zinc-900 hover:bg-zinc-800 text-white rounded-md text-xs font-medium inline-flex items-center gap-1.5"
             >
-              <Icon name="plus" className="w-4 h-4 font-bold" />
+              <Icon name="plus" className="w-3.5 h-3.5" />
               <span>New Task</span>
             </button>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-gray-900 flex items-center space-x-2">
-              <Icon name="todo" className="w-5 h-5 text-gray-400" />
-              <span>Project Tasks ({tasks.length})</span>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 bg-white border border-zinc-200 rounded-lg overflow-hidden">
+          <div className="px-4 py-3 border-b border-zinc-200 bg-zinc-50/60 flex items-center justify-between">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-700">
+              Tasks ({tasks.length})
             </h2>
           </div>
 
           {tasks.length === 0 ? (
-            <div className="p-8 bg-white rounded-xl border border-gray-100 text-center">
-              <Icon name="todo" className="w-10 h-10 text-gray-300 mx-auto mb-2 text-3xl" />
-              <p className="text-sm text-gray-500">No tasks created yet</p>
+            <div className="p-10 text-center">
+              <p className="text-xs text-zinc-500">No tasks created in this project yet.</p>
               <button
                 onClick={() => setIsTaskModalOpen(true)}
-                className="mt-3 text-xs font-medium text-indigo-600 hover:text-indigo-700"
+                className="mt-3 text-xs font-medium text-zinc-900 hover:underline"
               >
                 + Add the first task
               </button>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="divide-y divide-zinc-100">
               {tasks.map((task) => (
                 <div
                   key={task.id}
-                  className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-gray-200 transition-colors"
+                  className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-zinc-50 transition-colors"
                 >
-                  <div className="space-y-1">
-                    <Link
-                      href={`/tasks/${task.id}`}
-                      className="text-sm font-semibold text-gray-900 hover:text-indigo-600 transition-colors"
-                    >
-                      {task.title}
-                    </Link>
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500">
-                      <span className={`px-2 py-0.5 rounded font-medium ${
-                        task.priority === "High" ? "bg-red-50 text-red-700" :
-                        task.priority === "Medium" ? "bg-amber-50 text-amber-700" : "bg-gray-100 text-gray-700"
-                      }`}>
-                        {task.priority}
-                      </span>
-                      <span>•</span>
-                      <span>Assignee: {task.assignee?.name || "Unassigned"}</span>
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] font-mono text-zinc-400 tabular-nums">#{task.id}</span>
+                      <Link
+                        href={`/tasks/${task.id}`}
+                        className="text-sm font-medium text-zinc-900 hover:underline truncate"
+                      >
+                        {task.title}
+                      </Link>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2.5 text-xs text-zinc-500">
+                      <PriorityBadge priority={task.priority} />
+                      <span className="text-zinc-300">•</span>
+                      <span>{task.assignee?.name || "Unassigned"}</span>
+                      {task.due_date && (
+                        <>
+                          <span className="text-zinc-300">•</span>
+                          <span className="tabular-nums">Due {new Date(task.due_date).toLocaleDateString()}</span>
+                        </>
+                      )}
                     </div>
                   </div>
 
-                  <div className="flex items-center space-x-3 shrink-0">
+                  <div className="flex items-center gap-2 shrink-0">
                     <select
                       value={task.status}
                       onChange={(e) => handleStatusChange(task.id, e.target.value as TaskStatus)}
-                      className="text-xs border border-gray-200 rounded-lg px-2.5 py-1.5 bg-white font-medium focus:ring-1 focus:ring-indigo-500"
+                      className="h-7 text-xs border border-zinc-200 rounded px-2 bg-white font-medium text-zinc-700 focus:outline-none focus:border-zinc-900"
                     >
                       <option value="Todo">Todo</option>
                       <option value="In Progress">In Progress</option>
@@ -289,9 +307,10 @@ export default function ProjectDetailsPage() {
 
                     <Link
                       href={`/tasks/${task.id}`}
-                      className="p-1 text-gray-400 hover:text-gray-600"
+                      className="p-1.5 text-zinc-400 hover:text-zinc-800 rounded hover:bg-zinc-100"
+                      title="View details"
                     >
-                      <Icon name="edit" className="w-4 h-4" />
+                      <Icon name="arrow-right" className="w-3.5 h-3.5" />
                     </Link>
                   </div>
                 </div>
@@ -300,16 +319,15 @@ export default function ProjectDetailsPage() {
           )}
         </div>
 
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-gray-900 flex items-center space-x-2">
-              <Icon name="users" className="w-5 h-5 text-gray-400" />
-              <span>Members ({members.length})</span>
+        <div className="bg-white border border-zinc-200 rounded-lg overflow-hidden h-fit">
+          <div className="px-4 py-3 border-b border-zinc-200 bg-zinc-50/60 flex items-center justify-between">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-700">
+              Members ({members.length})
             </h2>
             {isOwner && (
               <button
                 onClick={() => setIsMemberModalOpen(true)}
-                className="text-xs font-medium text-indigo-600 hover:text-indigo-700 flex items-center space-x-1"
+                className="text-xs font-medium text-zinc-900 hover:underline inline-flex items-center gap-1"
               >
                 <Icon name="user-plus" className="w-3.5 h-3.5" />
                 <span>Add</span>
@@ -317,19 +335,29 @@ export default function ProjectDetailsPage() {
             )}
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 divide-y divide-gray-100">
+          <div className="divide-y divide-zinc-100 px-4">
             {members.map((m) => (
-              <div key={m.id} className="py-2.5 flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-900">
-                    {m.user.name} {m.user.id === project.owner_id && "(Owner)"}
-                  </p>
-                  <p className="text-xs text-gray-400">{m.user.email}</p>
+              <div key={m.id} className="py-3 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="w-7 h-7 rounded-full bg-zinc-100 border border-zinc-200 flex items-center justify-center text-xs font-medium text-zinc-700 shrink-0">
+                    {m.user.name.charAt(0).toUpperCase()}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <p className="text-xs font-medium text-zinc-900 truncate">{m.user.name}</p>
+                      {m.user.id === project.owner_id && (
+                        <span className="text-[10px] px-1.5 py-0.5 bg-zinc-100 border border-zinc-200 text-zinc-600 rounded">
+                          Owner
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-zinc-500 truncate">{m.user.email}</p>
+                  </div>
                 </div>
                 {isOwner && m.user.id !== project.owner_id && (
                   <button
                     onClick={() => handleRemoveMember(m.user.id)}
-                    className="p-1 text-gray-400 hover:text-red-600"
+                    className="p-1 text-zinc-400 hover:text-rose-600 rounded"
                     title="Remove member"
                   >
                     <Icon name="user-minus" className="w-4 h-4" />
@@ -342,52 +370,52 @@ export default function ProjectDetailsPage() {
       </div>
 
       {isTaskModalOpen && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-bold text-gray-900">Add Task</h2>
-              <button onClick={() => setIsTaskModalOpen(false)} className="text-gray-400 hover:text-gray-600">
-                <Icon name="close" className="w-5 h-5" />
+        <div className="fixed inset-0 bg-zinc-950/40 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg border border-zinc-200 max-w-md w-full p-5 shadow-lg">
+            <div className="flex items-center justify-between pb-3 border-b border-zinc-100">
+              <h2 className="text-sm font-semibold text-zinc-900">New Task</h2>
+              <button onClick={() => setIsTaskModalOpen(false)} className="text-zinc-400 hover:text-zinc-700">
+                <Icon name="close" className="w-4 h-4" />
               </button>
             </div>
 
             {taskError && (
-              <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 text-sm rounded-lg">
+              <div className="mt-3 p-2.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-md">
                 {taskError}
               </div>
             )}
 
-            <form onSubmit={handleCreateTask} className="space-y-4">
+            <form onSubmit={handleCreateTask} className="space-y-3.5 mt-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Title</label>
+                <label className="block text-xs font-medium text-zinc-700 mb-1.5">Title</label>
                 <input
                   type="text"
                   required
                   value={taskTitle}
                   onChange={(e) => setTaskTitle(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  placeholder="Task title"
+                  className="w-full h-9 px-3 border border-zinc-300 rounded-md text-sm focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
+                  placeholder="Task summary"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                <label className="block text-xs font-medium text-zinc-700 mb-1.5">Description</label>
                 <textarea
                   rows={3}
                   value={taskDesc}
                   onChange={(e) => setTaskDesc(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  placeholder="Task details..."
+                  className="w-full px-3 py-2 border border-zinc-300 rounded-md text-sm focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
+                  placeholder="Acceptance criteria or notes..."
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
+                  <label className="block text-xs font-medium text-zinc-700 mb-1.5">Priority</label>
                   <select
                     value={taskPriority}
                     onChange={(e) => setTaskPriority(e.target.value as TaskPriority)}
-                    className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+                    className="w-full h-9 px-3 border border-zinc-300 rounded-md text-sm bg-white focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
                   >
                     <option value="Low">Low</option>
                     <option value="Medium">Medium</option>
@@ -396,11 +424,11 @@ export default function ProjectDetailsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Assignee</label>
+                  <label className="block text-xs font-medium text-zinc-700 mb-1.5">Assignee</label>
                   <select
                     value={taskAssignee}
                     onChange={(e) => setTaskAssignee(e.target.value)}
-                    className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+                    className="w-full h-9 px-3 border border-zinc-300 rounded-md text-sm bg-white focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
                   >
                     <option value="">Unassigned</option>
                     {members.map((m) => (
@@ -413,29 +441,29 @@ export default function ProjectDetailsPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Due Date</label>
+                <label className="block text-xs font-medium text-zinc-700 mb-1.5">Due date</label>
                 <input
                   type="date"
                   value={taskDueDate}
                   onChange={(e) => setTaskDueDate(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full h-9 px-3 border border-zinc-300 rounded-md text-sm focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
                 />
               </div>
 
-              <div className="flex justify-end space-x-3 pt-2">
+              <div className="flex justify-end gap-2 pt-2 border-t border-zinc-100">
                 <button
                   type="button"
                   onClick={() => setIsTaskModalOpen(false)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50"
+                  className="px-3 py-1.5 border border-zinc-300 rounded-md text-xs font-medium text-zinc-700 hover:bg-zinc-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={taskSubmitting}
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium disabled:opacity-50 flex items-center space-x-2"
+                  className="px-3.5 py-1.5 bg-zinc-900 hover:bg-zinc-800 text-white rounded-md text-xs font-medium disabled:opacity-50 inline-flex items-center gap-1.5"
                 >
-                  {taskSubmitting && <Icon name="spinner" className="w-4 h-4 animate-spin" />}
+                  {taskSubmitting && <Icon name="spinner" className="w-3.5 h-3.5" />}
                   <span>Create Task</span>
                 </button>
               </div>
@@ -445,48 +473,48 @@ export default function ProjectDetailsPage() {
       )}
 
       {isMemberModalOpen && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-bold text-gray-900">Add Team Member</h2>
-              <button onClick={() => setIsMemberModalOpen(false)} className="text-gray-400 hover:text-gray-600">
-                <Icon name="close" className="w-5 h-5" />
+        <div className="fixed inset-0 bg-zinc-950/40 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg border border-zinc-200 max-w-md w-full p-5 shadow-lg">
+            <div className="flex items-center justify-between pb-3 border-b border-zinc-100">
+              <h2 className="text-sm font-semibold text-zinc-900">Add Project Member</h2>
+              <button onClick={() => setIsMemberModalOpen(false)} className="text-zinc-400 hover:text-zinc-700">
+                <Icon name="close" className="w-4 h-4" />
               </button>
             </div>
 
             {memberError && (
-              <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 text-sm rounded-lg">
+              <div className="mt-3 p-2.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-md">
                 {memberError}
               </div>
             )}
 
-            <form onSubmit={handleAddMember} className="space-y-4">
+            <form onSubmit={handleAddMember} className="space-y-4 mt-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Registered User Email</label>
+                <label className="block text-xs font-medium text-zinc-700 mb-1.5">Registered user email</label>
                 <input
                   type="email"
                   required
                   value={memberEmail}
                   onChange={(e) => setMemberEmail(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  placeholder="colleague@company.com"
+                  className="w-full h-9 px-3 border border-zinc-300 rounded-md text-sm focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
+                  placeholder="teammate@company.com"
                 />
               </div>
 
-              <div className="flex justify-end space-x-3 pt-2">
+              <div className="flex justify-end gap-2 pt-2 border-t border-zinc-100">
                 <button
                   type="button"
                   onClick={() => setIsMemberModalOpen(false)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50"
+                  className="px-3 py-1.5 border border-zinc-300 rounded-md text-xs font-medium text-zinc-700 hover:bg-zinc-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={memberSubmitting}
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium disabled:opacity-50 flex items-center space-x-2"
+                  className="px-3.5 py-1.5 bg-zinc-900 hover:bg-zinc-800 text-white rounded-md text-xs font-medium disabled:opacity-50 inline-flex items-center gap-1.5"
                 >
-                  {memberSubmitting && <Icon name="spinner" className="w-4 h-4 animate-spin" />}
+                  {memberSubmitting && <Icon name="spinner" className="w-3.5 h-3.5" />}
                   <span>Add Member</span>
                 </button>
               </div>
@@ -496,51 +524,51 @@ export default function ProjectDetailsPage() {
       )}
 
       {isEditProjectOpen && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-bold text-gray-900">Edit Project</h2>
-              <button onClick={() => setIsEditProjectOpen(false)} className="text-gray-400 hover:text-gray-600">
-                <Icon name="close" className="w-5 h-5" />
+        <div className="fixed inset-0 bg-zinc-950/40 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg border border-zinc-200 max-w-md w-full p-5 shadow-lg">
+            <div className="flex items-center justify-between pb-3 border-b border-zinc-100">
+              <h2 className="text-sm font-semibold text-zinc-900">Edit Project</h2>
+              <button onClick={() => setIsEditProjectOpen(false)} className="text-zinc-400 hover:text-zinc-700">
+                <Icon name="close" className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleUpdateProject} className="space-y-4">
+            <form onSubmit={handleUpdateProject} className="space-y-4 mt-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Project Name</label>
+                <label className="block text-xs font-medium text-zinc-700 mb-1.5">Project name</label>
                 <input
                   type="text"
                   required
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full h-9 px-3 border border-zinc-300 rounded-md text-sm focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                <label className="block text-xs font-medium text-zinc-700 mb-1.5">Description</label>
                 <textarea
                   rows={3}
                   value={editDesc}
                   onChange={(e) => setEditDesc(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 border border-zinc-300 rounded-md text-sm focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
                 />
               </div>
 
-              <div className="flex justify-end space-x-3 pt-2">
+              <div className="flex justify-end gap-2 pt-2 border-t border-zinc-100">
                 <button
                   type="button"
                   onClick={() => setIsEditProjectOpen(false)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50"
+                  className="px-3 py-1.5 border border-zinc-300 rounded-md text-xs font-medium text-zinc-700 hover:bg-zinc-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={projectSubmitting}
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium disabled:opacity-50 flex items-center space-x-2"
+                  className="px-3.5 py-1.5 bg-zinc-900 hover:bg-zinc-800 text-white rounded-md text-xs font-medium disabled:opacity-50 inline-flex items-center gap-1.5"
                 >
-                  {projectSubmitting && <Icon name="spinner" className="w-4 h-4 animate-spin" />}
+                  {projectSubmitting && <Icon name="spinner" className="w-3.5 h-3.5" />}
                   <span>Save Changes</span>
                 </button>
               </div>

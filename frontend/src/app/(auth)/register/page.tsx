@@ -41,89 +41,89 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
-      <div className="text-center mb-8">
-        <div className="w-12 h-12 bg-indigo-600 rounded-xl flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
-          A
-        </div>
-        <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Create an account</h1>
-        <p className="text-sm text-gray-500 mt-1">Start managing your projects with PBAC</p>
+    <div className="bg-white px-6 py-7 rounded-lg border border-zinc-200 shadow-sm">
+      <div className="mb-6">
+        <h1 className="text-lg font-semibold text-zinc-900 tracking-tight">Create your account</h1>
+        <p className="text-xs text-zinc-500 mt-1">Set up your workspace profile to get started</p>
       </div>
 
       {error && (
-        <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 text-sm rounded-lg">
-          {error}
+        <div className="mb-4 px-3 py-2.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-md flex items-center gap-2">
+          <Icon name="alert" className="w-4 h-4 shrink-0" />
+          <span>{error}</span>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-3.5">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+          <label className="block text-xs font-medium text-zinc-700 mb-1.5">Full name</label>
           <input
             type="text"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-            placeholder="John Doe"
+            className="w-full h-9 px-3 border border-zinc-300 rounded-md text-sm focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
+            placeholder="Jane Doe"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Email address</label>
+          <label className="block text-xs font-medium text-zinc-700 mb-1.5">Work email</label>
           <input
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-            placeholder="you@company.com"
+            className="w-full h-9 px-3 border border-zinc-300 rounded-md text-sm focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
+            placeholder="name@company.com"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+          <label className="block text-xs font-medium text-zinc-700 mb-1.5">Password</label>
           <input
             type="password"
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-            placeholder="••••••••"
+            className="w-full h-9 px-3 border border-zinc-300 rounded-md text-sm focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
+            placeholder="Minimum 6 characters"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
+          <label className="block text-xs font-medium text-zinc-700 mb-1.5">Confirm password</label>
           <input
             type="password"
             required
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-            placeholder="••••••••"
+            className="w-full h-9 px-3 border border-zinc-300 rounded-md text-sm focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
+            placeholder="Re-enter password"
           />
         </div>
 
         <button
           type="submit"
           disabled={loading}
-          className="w-full mt-2 py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg text-sm shadow-sm transition duration-150 flex items-center justify-center disabled:opacity-50"
+          className="w-full h-9 mt-2 px-4 bg-zinc-900 hover:bg-zinc-800 text-white font-medium rounded-md text-sm transition-colors flex items-center justify-center disabled:opacity-50"
         >
-          {loading ? <Icon name="spinner" className="w-5 h-5 animate-spin" /> : "Sign up"}
+          {loading ? <Icon name="spinner" className="w-4 h-4" /> : "Create account"}
         </button>
       </form>
 
-      <p className="text-center text-sm text-gray-500 mt-6">
-        Already have an account?{" "}
-        <button
-          type="button"
-          onClick={() => router.push("/login")}
-          className="font-medium text-indigo-600 hover:text-indigo-500"
-        >
-          Sign in
-        </button>
-      </p>
+      <div className="mt-5 pt-4 border-t border-zinc-100 text-center">
+        <p className="text-xs text-zinc-500">
+          Already have an account?{" "}
+          <button
+            type="button"
+            onClick={() => router.push("/login")}
+            className="font-medium text-zinc-900 hover:underline"
+          >
+            Sign in
+          </button>
+        </p>
+      </div>
     </div>
   );
 }
